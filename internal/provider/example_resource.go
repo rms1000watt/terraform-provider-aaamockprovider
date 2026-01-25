@@ -1,12 +1,10 @@
-// Copyright IBM Corp. 2021, 2025
-// SPDX-License-Identifier: MPL-2.0
-
 package provider
 
 import (
 	"context"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -33,9 +31,11 @@ type ExampleResource struct {
 
 // ExampleResourceModel describes the resource data model.
 type ExampleResourceModel struct {
-	ConfigurableAttribute types.String `tfsdk:"configurable_attribute"`
-	Defaulted             types.String `tfsdk:"defaulted"`
-	Id                    types.String `tfsdk:"id"`
+	KeyOne    types.String `tfsdk:"key_one"`
+	KeyTwo    types.String `tfsdk:"key_two"`
+	KeyThree  types.String `tfsdk:"key_three"`
+	Defaulted types.String `tfsdk:"defaulted"`
+	Id        types.String `tfsdk:"id"`
 }
 
 func (r *ExampleResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -48,16 +48,28 @@ func (r *ExampleResource) Schema(ctx context.Context, req resource.SchemaRequest
 		MarkdownDescription: "Example resource",
 
 		Attributes: map[string]schema.Attribute{
-			"configurable_attribute": schema.StringAttribute{
-				MarkdownDescription: "Example configurable attribute",
+			"key_one": schema.StringAttribute{
+				MarkdownDescription: "Example configurable attribute one",
 				Optional:            true,
 			},
+
+			"key_two": schema.StringAttribute{
+				MarkdownDescription: "Example configurable attribute two",
+				Optional:            true,
+			},
+
+			"key_three": schema.StringAttribute{
+				MarkdownDescription: "Example configurable attribute three",
+				Optional:            true,
+			},
+
 			"defaulted": schema.StringAttribute{
 				MarkdownDescription: "Example configurable attribute with default value",
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("example value when not configured"),
 			},
+
 			"id": schema.StringAttribute{
 				Computed:            true,
 				MarkdownDescription: "Example identifier",
@@ -121,6 +133,8 @@ func (r *ExampleResource) Create(ctx context.Context, req resource.CreateRequest
 
 func (r *ExampleResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
 	var data ExampleResourceModel
+
+	time.Sleep(1 * time.Second)
 
 	// Read Terraform prior state data into the model
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
